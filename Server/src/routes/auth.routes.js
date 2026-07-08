@@ -1,11 +1,12 @@
 const express=require('express')
-const { registerUser,loginUser, logoutUser } = require('../controllers/auth.controller')
+const { registerUser,loginUser, logoutUser,verifyEmail } = require('../controllers/auth.controller')
 const protect=require('../middleware/auth.middleware')
 const router=express.Router()
 
 
 //Routes
 router.post("/register",registerUser)
+router.get('/verify-email/:token', verifyEmail);
 router.post("/login",loginUser)
 router.post('/logout',logoutUser)
 

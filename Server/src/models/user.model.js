@@ -27,8 +27,14 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
 
-    verificationToken: String,
-    verificationTokenExpires: Date,
+    verificationToken: {
+      type: String,
+      select: false,
+    },
+    verificationTokenExpires: {
+      type: Date,
+      select: false,
+    },
     resetPasswordToken: String,
     resetPasswordExpires: Date,
   },
@@ -42,9 +48,7 @@ userSchema.pre("save", async function () {
   if (!this.isModified("password")) return; // Only hash the password if it has been modified (or is new)
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
-  
 });
-
 
 const userModel = mongoose.model("User", userSchema);
 module.exports = userModel;

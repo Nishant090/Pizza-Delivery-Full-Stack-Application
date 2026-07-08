@@ -1,7 +1,9 @@
 const userModel = require("../models/user.model");
+const crypto = require("crypto");
 const generateToken = require("../utils/generateToken");
 const bcrypt = require("bcryptjs");
-
+const sendEmail = require("../utils/sendEmail");
+// fucntion to send cookie to token
 async function sendTokenToCookie(res, userId) {
   const token = generateToken(userId);
 
@@ -20,9 +22,7 @@ const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
 
     // Check if user already exists
-    const existingUser = await userModel.findOne({
-      $or: [{ email }, { username }],
-    });
+    const existingUser = await userModel.findOne({email});
 
     if (existingUser) {
       return res.status(400).json({
@@ -31,20 +31,32 @@ const registerUser = async (req, res) => {
       });
     }
 
-    const user = await userModel.create({ username, email, password });
+    const rawToken = crypto.randomBytes(32).toString("hex");
 
-    sendTokenToCookie(res, user._id);
+    const user = await userModel.create({
+      username,
+      email,
+      password,
+      verificationToken: rawToken,
+      verificationTokenExpires: Date.now() + 24 * 60 * 60 * 1000,
+    });
+
+    const verifyUrl = `${process.env.CLIENT_URL}/verify-email/${rawToken}`;
+
+    await sendEmail({
+      to: user.email,
+      subject: "Please verify your email",
+      html: `<p>Hi ${user.username},</p>
+             <p>Click below to verify your account:</p>
+             <a href="${verifyUrl}">${verifyUrl}</a>
+             <p>This link expires in 24 hours.</p>`,
+    });
 
     res.status(201).json({
       success: true,
-      message: "User created sucessfully",
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        password: user.password,
-      },
+      message: "Registerd. Please check your email to verify",
     });
+ // NOTE: we do NOT log them in here anymore — no cookie set until verified.
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -53,6 +65,33 @@ const registerUser = async (req, res) => {
     });
   }
 };
+//@Route Get /api/auth/verify-email/:token
+const verifyEmail= async (req,res)=>{
+
+  const {token}=req.params
+
+  const user= await userModel.findOne({
+    verificationToken:token,
+    verificationTokenExpires:{$gt:Date.now()}
+  }).select("+verificationToken"+ "verificationTokenExpires")
+
+  if(!user){
+    res.status(401).json({
+      success:false,
+      message:"Invalid or expired verification link"
+    })
+  }
+
+  user.isverified=true,
+  user.verificationToken=undefined,
+  user.verificationTokenExpires=undefined
+
+  user.save()
+  sendTokenToCookie(res,user._id)
+
+  res.json({ success: true, message: 'Email verified successfully' });
+
+}
 //@ Route POST /api/auth/login
 const loginUser = async (req, res) => {
   try {
@@ -74,6 +113,13 @@ const loginUser = async (req, res) => {
         success: false,
         message: "Invalid credntials",
       });
+    }
+
+    if(!user.isverified){
+      res.status(403).json({
+        success:false,
+        message:"Please verify your email first"
+      })
     }
 
     sendTokenToCookie(res, user._id);
@@ -101,4 +147,4 @@ const logoutUser = (req, res) => {
   res.json({ success: true, message: "Logged out" });
 };
 
-module.exports = { registerUser, loginUser, logoutUser };
+module.exports = { registerUser, loginUser, logoutUser,verifyEmail };
