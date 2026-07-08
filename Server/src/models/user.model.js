@@ -35,8 +35,14 @@ const userSchema = new mongoose.Schema(
       type: Date,
       select: false,
     },
-    resetPasswordToken: String,
-    resetPasswordExpires: Date,
+    resetPasswordToken: {
+      type: String,
+      select: false,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      select: false,
+    },
   },
   { timestamps: true }, // this shows created at and updated at fields in the database
 );

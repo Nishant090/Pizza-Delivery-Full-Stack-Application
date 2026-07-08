@@ -22,7 +22,7 @@ const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
 
     // Check if user already exists
-    const existingUser = await userModel.findOne({email});
+    const existingUser = await userModel.findOne({ email });
 
     if (existingUser) {
       return res.status(400).json({
@@ -56,7 +56,7 @@ const registerUser = async (req, res) => {
       success: true,
       message: "Registerd. Please check your email to verify",
     });
- // NOTE: we do NOT log them in here anymore — no cookie set until verified.
+    // NOTE: we do NOT log them in here anymore — no cookie set until verified.
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -66,32 +66,33 @@ const registerUser = async (req, res) => {
   }
 };
 //@Route Get /api/auth/verify-email/:token
-const verifyEmail= async (req,res)=>{
+const verifyEmail = async (req, res) => {
+  const { token } = req.params;
 
-  const {token}=req.params
-
-  const user= await userModel.findOne({
-    verificationToken:token,
-    verificationTokenExpires:{$gt:Date.now()}
-  }).select("+verificationToken"+ "verificationTokenExpires")
-
-  if(!user){
-    res.status(401).json({
-      success:false,
-      message:"Invalid or expired verification link"
+  const user = await userModel
+    .findOne({
+      verificationToken: token,
+      verificationTokenExpires: { $gt: Date.now() },
     })
+    .select("+verificationToken" + "verificationTokenExpires");
+
+  if (!user) {
+    res.status(401).json({
+      success: false,
+      message: "Invalid or expired verification link",
+    });
   }
 
-  user.isverified=true,
-  user.verificationToken=undefined,
-  user.verificationTokenExpires=undefined
+  ((user.isverified = true),
+    //to delete the one time data from the database(to not store this in database)
+    (user.verificationToken = undefined),
+    (user.verificationTokenExpires = undefined));
 
-  user.save()
-  sendTokenToCookie(res,user._id)
+  user.save();
+  sendTokenToCookie(res, user._id);
 
-  res.json({ success: true, message: 'Email verified successfully' });
-
-}
+  res.json({ success: true, message: "Email verified successfully" });
+};
 //@ Route POST /api/auth/login
 const loginUser = async (req, res) => {
   try {
@@ -115,11 +116,11 @@ const loginUser = async (req, res) => {
       });
     }
 
-    if(!user.isverified){
+    if (!user.isverified) {
       res.status(403).json({
-        success:false,
-        message:"Please verify your email first"
-      })
+        success: false,
+        message: "Please verify your email first",
+      });
     }
 
     sendTokenToCookie(res, user._id);
@@ -146,5 +147,89 @@ const logoutUser = (req, res) => {
   res.clearCookie("token");
   res.json({ success: true, message: "Logged out" });
 };
+// @Route Post /api/auth/forgotPassword
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
 
-module.exports = { registerUser, loginUser, logoutUser,verifyEmail };
+    const user = await userModel.findOne({ email });
+
+    if (!user) {
+      return res.json({
+        success: true,
+        message: "If the email is regsiterd, reset link has been sent",
+      });
+    }
+
+    const rawToken = crypto.randomBytes(32).toString("hex");
+
+    user.resetPasswordToken = rawToken;
+    user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
+    await user.save();
+
+    const resetUrl = `${process.env.CLIENT_URL}/reset-password/${rawToken}`;
+
+    await sendEmail({
+      to: user.email,
+      subject: "Reset your Pizza Delivery password",
+      html: `<p>Click below to reset your password. This link expires in 15 minutes.</p>
+             <a href="${resetUrl}">${resetUrl}</a>
+             <p>If you didn't request this, ignore this email.</p>`,
+    });
+
+    res.json({
+      success: true,
+      message: "If the email is regsiterd, reset link has been sent",
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      messgae: "Internal server error",
+      error: err.message,
+    });
+  }
+};
+//@Route /api/auth/reset-password/:token
+const resetPassword = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    if (!password || password < 6) {
+      return res.status(400).json({
+        success: fasle,
+        message: "password must be greater than 6 characters",
+      });
+    }
+    const user = await userModel
+      .findOne({
+        resetPasswordToken: token,
+        resetPasswordExpires: { $gt: Date.now() },
+      })
+      .select("+resetPasswordToken + resetPasswordExpires");
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired reset link",
+      });
+    }
+
+    user.password = password; // it hashes automatically before saving
+    ((user.resetPasswordExpires = undefined),
+      (user.resetPasswordToken = undefined));
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Password reset successfully. Please log in.",
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      messgae: "Internal server error",
+      error: err.message,
+    });
+  }
+};
+module.exports = { registerUser, loginUser, logoutUser, verifyEmail,forgotPassword,resetPassword };
