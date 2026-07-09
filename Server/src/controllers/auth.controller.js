@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const generateToken = require("../utils/generateToken");
 const bcrypt = require("bcryptjs");
 const sendEmail = require("../utils/sendEmail");
+
 // fucntion to send cookie to token
 async function sendTokenToCookie(res, userId) {
   const token = generateToken(userId);
@@ -14,7 +15,6 @@ async function sendTokenToCookie(res, userId) {
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
   });
 }
-
 //@ Route POST /api/auth/register
 const registerUser = async (req, res) => {
   console.log(req.body);
@@ -74,10 +74,10 @@ const verifyEmail = async (req, res) => {
       verificationToken: token,
       verificationTokenExpires: { $gt: Date.now() },
     })
-    .select("+verificationToken" + "verificationTokenExpires");
+    .select("+verificationToken +verificationTokenExpires");
 
   if (!user) {
-    res.status(401).json({
+    return res.status(401).json({
       success: false,
       message: "Invalid or expired verification link",
     });
@@ -88,7 +88,7 @@ const verifyEmail = async (req, res) => {
     (user.verificationToken = undefined),
     (user.verificationTokenExpires = undefined));
 
-  user.save();
+  await user.save();
   sendTokenToCookie(res, user._id);
 
   res.json({ success: true, message: "Email verified successfully" });
@@ -117,7 +117,7 @@ const loginUser = async (req, res) => {
     }
 
     if (!user.isverified) {
-      res.status(403).json({
+      return res.status(403).json({
         success: false,
         message: "Please verify your email first",
       });
@@ -195,7 +195,7 @@ const resetPassword = async (req, res) => {
     const { token } = req.params;
     const { password } = req.body;
 
-    if (!password || password < 6) {
+    if (!password || password.length < 6) {
       return res.status(400).json({
         success: fasle,
         message: "password must be greater than 6 characters",
@@ -206,7 +206,7 @@ const resetPassword = async (req, res) => {
         resetPasswordToken: token,
         resetPasswordExpires: { $gt: Date.now() },
       })
-      .select("+resetPasswordToken + resetPasswordExpires");
+      .select("+resetPasswordToken +resetPasswordExpires");
 
     if (!user) {
       return res.status(400).json({
@@ -232,4 +232,11 @@ const resetPassword = async (req, res) => {
     });
   }
 };
-module.exports = { registerUser, loginUser, logoutUser, verifyEmail,forgotPassword,resetPassword };
+module.exports = {
+  registerUser,
+  loginUser,
+  logoutUser,
+  verifyEmail,
+  forgotPassword,
+  resetPassword,
+};
