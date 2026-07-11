@@ -5,6 +5,9 @@ const cookieParser = require("cookie-parser");
 const authRoutes= require('./routes/auth.routes')
 const adminRoutes=require('./routes/admin.routes')
 const pizzaOptionRoutes=require('./routes/pizzaOptions.routes')
+const inventoryRoutes=require('./routes/inventory.routes')
+const orderRoutes= require('./routes/order.routes')
+const paymentRoutes = require('./routes/payment.routes')
 
 const app = express();
 app.use(cors());
@@ -17,6 +20,12 @@ app.use('/api/auth', authRoutes)
 app.use('/api/admin',adminRoutes)
 //Pizza routes
 app.use('/api/pizza-options',pizzaOptionRoutes)
+//Inventory routes
+app.use('/api/inventory',inventoryRoutes)
+//order routes
+app.use('/api/order',orderRoutes)
+//payment routes
+app.use('/api/payment',paymentRoutes)
 
 
 

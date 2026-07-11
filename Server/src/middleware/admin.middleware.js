@@ -4,7 +4,6 @@ const adminModel = require("../models/admin.model");
 const protectAdmin = async (req, res, next) => {
   try {
     const token = req.cookies.adminToken;
-    console.log(token)
 
     if (!token) {
       return res.status(401).json({
@@ -16,7 +15,6 @@ const protectAdmin = async (req, res, next) => {
     const decoded = await jwt.verify(token, process.env.JWT_SECRET);
 
     const admin = await adminModel.findById(decoded.id);
-
 
     if (!admin) {
       return res.status(401).json({
@@ -35,4 +33,4 @@ const protectAdmin = async (req, res, next) => {
   }
 };
 
-module.exports= {protectAdmin}
+module.exports = { protectAdmin };
