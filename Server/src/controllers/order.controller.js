@@ -105,4 +105,65 @@ const createOrder = async (req, res) => {
   }
 };
 
-module.exports = { createOrder };
+//admin get all order
+const getAllOrders = async (req, res) => {
+  try {
+    const orders = await orderModel
+      .find()
+      .populate("user", "username email")
+      .sort({ createdAt: -1 });
+
+    res.json({ success: true, data: orders });
+  } catch (err) {
+    res.status(500).json({
+      status: false,
+      message: "Internal Server Error",
+      error: err.message,
+    });
+  }
+};
+
+//admin update order status
+const updateOrderStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body; // the NEW status admin wants to set
+
+    const validStatuses = ["Order Received", "preparing", "Delivered"];
+    if (!validStatuses.includes(status)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid status value" });
+    }
+
+    const order = await orderModel.findByIdAndUpdate(
+      id,
+      { status },
+      { new: true }, // return the document AFTER the update, so the response shows the new status
+    );
+
+    if (!order) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Order not found" });
+    }
+
+    res.json({ success: true, data: order });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const getMyOrders = async (req, res) => {
+  try {
+    // req.user._id comes from the `protect` middleware
+    const orders = await orderModel.find({ user: req.user._id }).sort({
+      createdAt: -1,
+    });
+    res.json({ success: true, data: orders });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+module.exports = { createOrder,getAllOrders,updateOrderStatus,getMyOrders };

@@ -19,7 +19,7 @@ const razorCreateOrder = async (req, res) => {
       receipt: `receipt_${Date.now()}`,
     });
 
-    res.status(401).json({
+    res.json({
       status: true,
       message: "Order created sucessfully",
       order: razorPayOrder,

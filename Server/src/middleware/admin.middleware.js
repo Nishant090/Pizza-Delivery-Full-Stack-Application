@@ -33,4 +33,4 @@ const protectAdmin = async (req, res, next) => {
   }
 };
 
-module.exports = { protectAdmin };
+module.exports =  protectAdmin ;
