@@ -1,12 +1,12 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axiosInstance from "../App/axiosInstance";
+import axiosInstance from "../api/axiosInstance";
 
 
 export const checkAuth = createAsyncThunk(
   "auth/checkAuth",
   async (_, thunkApi) => {
     try {
-      const res = await axiosInstance.get("/api/me");
+      const res = await axiosInstance.get("/auth/me");
       return res.data.user;
     } catch {
       return thunkApi.rejectWithValue(null);
@@ -37,7 +37,9 @@ export const register = createAsyncThunk(
         email,
         password,
       });
-      return res.data.user;
+      
+      return res.data.message;
+     
     } catch (err) {
       return thunkApi.rejectWithValue(
         err?.response?.data?.message || "Registration Failed",
