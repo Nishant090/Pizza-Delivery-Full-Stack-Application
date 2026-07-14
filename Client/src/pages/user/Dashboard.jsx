@@ -18,7 +18,7 @@ const Dashboard = () => {
       try {
         const data = await fetchPizzaOptions();
         setOptions(data);
-      } catch (error) {
+      } catch {
         setError('Could not load pizza options. Please try again later.');
       } finally {
         setLoading(false);
@@ -31,7 +31,7 @@ const Dashboard = () => {
   if (error) return <p className="p-6 text-red-600">{error}</p>;
 
   return (
-    <div>
+    <div className='p-6'>
       <h1 className="mb-2 text-3xl font-bold">Welcome, {user?.username}!</h1>
       <p className="mb-8 text-neutral-600">Here's what's available today.</p>
 

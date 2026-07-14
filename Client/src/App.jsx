@@ -9,6 +9,8 @@ import './App.css'
 import ProtectedRoute from './routes/ProtectedRoute';
 import Navbar from './components/common/Navbar.jsx';
 import Dashboard from './pages/user/Dashboard.jsx';
+import BuildPizza from './pages/user/BuildPizza.jsx';
+
 
 function App() {
 
@@ -22,6 +24,7 @@ function App() {
     <>
       <Navbar />
       <Routes>
+
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email/:token" element={<VerifyEmail />} />
@@ -30,6 +33,15 @@ function App() {
             <Dashboard />
           </ProtectedRoute>
         } />
+       
+        <Route
+          path="/build-pizza"
+          element={
+            <ProtectedRoute>
+              <BuildPizza />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </>
 

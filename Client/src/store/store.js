@@ -1,8 +1,10 @@
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from './authSlice';
+import cartReducer from './cartSlice';
 
 export const store = configureStore({
   reducer: {
-    auth: authReducer, // this key ("auth") is what you'll see as state.auth in useSelector
+    auth: authReducer,
+    cart:cartReducer 
   },
 });
