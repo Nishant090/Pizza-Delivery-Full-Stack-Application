@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../store/authSlice';
 
 const Navbar = () => {
-  
+
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -25,6 +25,9 @@ const Navbar = () => {
           <>
             <Link to="/dashboard" className="hover:text-orange-400">
               Dashboard
+            </Link>
+            <Link to="/cart" className="hover:text-orange-400">
+              Cart
             </Link>
             <span className="text-sm text-neutral-400">Hi, {user.username}</span>
             <button

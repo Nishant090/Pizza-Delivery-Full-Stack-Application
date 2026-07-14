@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchPizzaOptions } from '../../api/pizzaOptions';
-import { setBase, setSauce, setCheese, toggleVegetable } from '../../store/cartSlice';
+import { setBase, setSauce, setCheese, toggleVegetable,addPizzaToCart } from '../../store/cartSlice';
 import OptionCard from '../../components/user/OptionsCard';
 import { resolvePizzaConfig } from '../../utlis/resolvePizzaConfig';
 

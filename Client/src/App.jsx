@@ -10,6 +10,9 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import Navbar from './components/common/Navbar.jsx';
 import Dashboard from './pages/user/Dashboard.jsx';
 import BuildPizza from './pages/user/BuildPizza.jsx';
+import Cart from './pages/user/Cart';
+import Checkout from './pages/user/Checkout';
+
 
 
 function App() {
@@ -33,12 +36,28 @@ function App() {
             <Dashboard />
           </ProtectedRoute>
         } />
-       
+
         <Route
           path="/build-pizza"
           element={
             <ProtectedRoute>
               <BuildPizza />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cart"
+          element={
+            <ProtectedRoute>
+              <Cart />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute>
+              <Checkout />
             </ProtectedRoute>
           }
         />

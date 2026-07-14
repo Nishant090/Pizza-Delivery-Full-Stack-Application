@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { fetchPizzaOptions } from '../../api/pizzaOptions';
+import useOrderPolling from '../../hooks/useOrderPolling';
+import OrderStatusCard from '../../components/user/OrderStatusCard';
 
 const Dashboard = () => {
   // We can still read the logged-in user here to personalize the greeting —
   // reading from Redux works from ANY component, not just Navbar.
   const { user } = useSelector((state) => state.auth);
+  const { orders, loading: ordersLoading } = useOrderPolling();
 
   // Local state for this page's own concern: the fetched pizza catalog.
   const [options, setOptions] = useState(null);
@@ -42,6 +45,20 @@ const Dashboard = () => {
         >
           Build Your Own Pizza →
         </Link>
+      </div>
+      <div className="mb-8">
+        <h2 className="mb-3 text-xl font-semibold">Your Orders</h2>
+        {ordersLoading ? (
+          <p className="text-sm text-neutral-500">Loading orders...</p>
+        ) : orders.length === 0 ? (
+          <p className="text-sm text-neutral-500">No orders yet.</p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {orders.map((order) => (
+              <OrderStatusCard key={order._id} order={order} />
+            ))}
+          </div>
+        )}
       </div>
 
       {/*
