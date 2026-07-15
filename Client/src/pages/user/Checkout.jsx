@@ -45,7 +45,7 @@ const Checkout = () => {
 
       // STEP 3: Configure the Razorpay checkout popup.
       const options = {
-        key: 'rzp_test_TCC85azxLZdqJD', // public key_id — safe to expose client-side
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID, // public key_id — safe to expose client-side
         amount: razorpayOrder.amount,
         currency: razorpayOrder.currency,
         name: 'PizzaHub',
