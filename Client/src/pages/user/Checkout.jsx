@@ -15,6 +15,8 @@ const Checkout = () => {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
 
+  // Sum of every item's pre-calculated itemTotal — no need to recompute
+  // base+sauce+cheese math here, that was already done once in BuildPizza.
   const grandTotal = items.reduce((sum, item) => sum + item.itemTotal, 0);
 
   const handlePayment = async () => {
@@ -22,16 +24,17 @@ const Checkout = () => {
     setProcessing(true);
 
     try {
-      // STEP 1: Load Razorpay's script FIRST — no point creating orders
-      // if the popup itself can't even load (e.g. ad-blocker, no internet).
+    
       const scriptLoaded = await loadRazorpayScript();
       if (!scriptLoaded) {
         throw new Error('Could not load payment gateway. Check your connection.');
       }
 
-      // STEP 2: Create the actual MongoDB order — this is where stock
-      // gets atomically decremented via the transaction logic. Convert
-      // our cart items into the exact shape createOrder's backend expects.
+      // STEP 2: Ask Razorpay to create THEIR order object, using the
+      // cart's current total directly. Notice: NO MongoDB order exists
+      
+      const razorpayOrder = await createRazorpayOrder(grandTotal);
+
       const orderPayload = items.map((item) => ({
         baseId: item.baseId,
         sauceId: item.sauceId,
@@ -40,27 +43,22 @@ const Checkout = () => {
         quantity: item.quantity,
       }));
 
-      const mongoOrder = await createOrder(orderPayload);
-
-      // STEP 3: Ask Razorpay to create THEIR order object, using our
-      // order's real total (mongoOrder.totalAmount, not a recalculated
-      // value — trust the backend's number, since it's the source of truth).
-      const razorpayOrder = await createRazorpayOrder(mongoOrder.totalAmount);
-
-      // STEP 4: Configure and open Razorpay's checkout popup.
+      // STEP 3: Configure the Razorpay checkout popup.
       const options = {
-        key: 'rzp_test_TCC85azxLZdqJD', // the PUBLIC key_id — safe to expose client-side
+        key: 'rzp_test_TCC85azxLZdqJD', // public key_id — safe to expose client-side
         amount: razorpayOrder.amount,
         currency: razorpayOrder.currency,
         name: 'PizzaHub',
         description: 'Pizza Order Payment',
         order_id: razorpayOrder.id,
-        // this handler fires ONLY after the user completes payment
-        // successfully inside the popup
+
+     
         handler: async (response) => {
           try {
-            // STEP 5: Send everything to our backend for signature
-            // verification — the ONLY moment we trust "payment succeeded."
+          
+            const mongoOrder = await createOrder(orderPayload);
+
+         
             await verifyPayment({
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
@@ -68,22 +66,32 @@ const Checkout = () => {
               orderId: mongoOrder._id,
             });
 
+          
             dispatch(clearCart());
             navigate('/dashboard');
           } catch {
-            setError('Payment succeeded but verification failed. Contact support.');
+         
+            setError('Payment succeeded but order creation failed. Please contact support with your payment ID.');
           }
         },
+
+        // Pre-fills the checkout form with the logged-in user's info,
+        // saving them from retyping it — a small but real UX nicety.
         prefill: {
           name: user?.name,
           email: user?.email,
         },
-        theme: { color: '#f97316' }, // matches our orange-500 accent
+
+        theme: { color: '#f97316' }, // matches our orange-500 Tailwind accent
+
+      
       };
 
+   
       const razorpayInstance = new window.Razorpay(options);
       razorpayInstance.open();
     } catch (err) {
+    
       setError(err.response?.data?.message || err.message || 'Something went wrong');
     } finally {
       setProcessing(false);
@@ -95,7 +103,7 @@ const Checkout = () => {
   }
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="mx-auto max-w-md p-6">
       <h2 className="mb-6 text-2xl font-bold">Checkout</h2>
 
       <div className="mb-6 rounded border border-neutral-200 p-4">
@@ -126,5 +134,7 @@ const Checkout = () => {
     </div>
   );
 };
+
+
 
 export default Checkout;
