@@ -9,10 +9,10 @@ async function sendTokenToCookie(res, userId) {
   const token = generateToken(userId);
 
   res.cookie("token", token, {
-    httpOnly: true, // JS on the frontend can't read this cookie — blocks XSS token theft
+    httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // 'none' required for cross-domain cookies
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
 //@ Route POST /api/auth/register

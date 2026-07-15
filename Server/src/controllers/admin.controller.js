@@ -9,7 +9,6 @@ const adminLogin = async (req, res) => {
     const { email, password } = req.body;
 
     const admin = await adminModel.findOne({ email }).select("+password");
-  
 
     if (!admin) {
       return res.status(401).json({
@@ -19,7 +18,6 @@ const adminLogin = async (req, res) => {
     }
 
     const isPasswordMatch = await bcrypt.compare(password, admin.password);
-   
 
     if (!isPasswordMatch) {
       return res.status(401).json({
@@ -33,7 +31,7 @@ const adminLogin = async (req, res) => {
     res.cookie("adminToken", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // 'none' required for cross-domain cookies
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
