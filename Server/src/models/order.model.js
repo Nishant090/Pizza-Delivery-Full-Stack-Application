@@ -53,7 +53,7 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["Order Received", "In Kitchen", "Delivered"],
+      enum: ["Order Received", "In Kitchen", "Sent To Delivery"],
       default: "Order Received",
     },
     payment: {

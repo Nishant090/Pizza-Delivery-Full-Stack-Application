@@ -136,7 +136,7 @@ const updateOrderStatus = async (req, res) => {
     const { id } = req.params;
     const { status } = req.body; // the NEW status admin wants to set
 
-    const validStatuses = ["Order Received", "In Kitchen", "Delivered"];
+    const validStatuses = ["Order Received", "In Kitchen", "Sent To Delivery"];
     if (!validStatuses.includes(status)) {
       return res
         .status(400)
