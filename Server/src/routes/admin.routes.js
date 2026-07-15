@@ -6,6 +6,9 @@ const router=express.Router()
 
 router.post('/login',adminLogin)
 router.post('/logout',adminLogout)
+router.get('/me', protectAdmin, (req, res) => {
+  res.json({ success: true, admin: req.admin });
+});
 
 
 

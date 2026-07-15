@@ -4,7 +4,6 @@ const pizzaOptionModel = require("../models/pizzaOption.model");
 const getPizzaOptions = async (req, res) => {
   try {
     const options = await pizzaOptionModel.find({ isActive: true });
-    console.log(options);
 
     // Create an empty object that will store the grouped options.
     const grouped = {};

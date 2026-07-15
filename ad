@@ -1,6 +1,0 @@
-[33m19b9d78[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m feat:added admin authetication and middleware for admin
-[33m2e085dd[m feat:added pizzaOptions and Inventory
-[33m6053332[m feat(auth): complete JWT authentication with login and registration
-[33mafea73c[m feat: add the email verification on authntication
-[33mdaa6d6b[m feat: updating and adding user authentication
-[33m8491975[m chore: initial project scaffolding

@@ -1,4 +1,4 @@
-const express = require("express");
+const express = require("express")
 require("dotenv").config();
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -10,20 +10,24 @@ const orderRoutes= require('./routes/order.routes')
 const paymentRoutes = require('./routes/payment.routes')
 
 const app = express();
-app.use(cors());
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok', message: 'Pizza server is running' });
+  });
 
 //Auth Routes
 app.use('/api/auth', authRoutes)
 //Admin Routes
-app.use('/api/admin',adminRoutes)
+app.use('/api/admin/auth',adminRoutes)
 //Pizza routes
 app.use('/api/pizza-options',pizzaOptionRoutes)
 //Inventory routes
 app.use('/api/inventory',inventoryRoutes)
 //order routes
-app.use('/api/order',orderRoutes)
+app.use('/api/orders',orderRoutes)
 //payment routes
 app.use('/api/payment',paymentRoutes)
 

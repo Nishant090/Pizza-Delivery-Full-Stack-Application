@@ -6,14 +6,14 @@ const inventoryModel = require("../models/inventory.model");
 const decrementInverntoryItems = async (optionsIds, quantity, session) => {
   for (const optionId of optionsIds) {
     const update = await inventoryModel.findOneAndUpdate(
-      { pizzaOption: optionId, stock: { $gte: quantity } }, //checking condition if quantity is greater tha stock
+      { PizzaOption: optionId, stock: { $gte: quantity } }, //checking condition if quantity is greater tha stock
       { $inc: { stock: -quantity } }, //decrease the stock by the quantity
       { new: true, session },
     );
 
     if (!update) {
       const option = await pizzaOptionModel.findById(optionId).session(session);
-      throw new error(
+      throw new Error(
         `Insufficient stock for ${option ? option.name : "an item"}`,
       );
     }
@@ -26,6 +26,7 @@ const createOrder = async (req, res) => {
 
   try {
     const { items } = req.body;
+
 
     if (!items || items.length === 0) {
       throw new Error("cart is empty");
@@ -50,6 +51,7 @@ const createOrder = async (req, res) => {
       const vegetable = await pizzaOptionModel
         .find({ _id: { $in: vegetableIds } })
         .session(session);
+        console.log(vegetable)
 
       if (!base || !cheese || !sauce) {
         throw new Error("One or more selected pizza options no longer exist");
@@ -61,6 +63,7 @@ const createOrder = async (req, res) => {
         base.price + cheese.price + sauce.price + vegetablesPrice;
 
       const itemTotal = singlePizzaPrice * quantity;
+      console.log(itemTotal)
 
       orderItems.push({
         base: { name: base.name, price: base.price },
@@ -72,11 +75,13 @@ const createOrder = async (req, res) => {
       });
 
       totalAmount += itemTotal;
+      console.log(orderItems)
 
       //decrementing stock
       const allOptionsId = [baseId, cheeseId, sauceId, ...vegetableIds];
       await decrementInverntoryItems(allOptionsId, quantity, session);
     }
+    
 
     const order = await orderModel.create(
       [
@@ -92,9 +97,11 @@ const createOrder = async (req, res) => {
 
     await session.commitTransaction();
     session.endSession();
+    
 
     res.status(201).json({ success: true, data: order[0] });
   } catch (err) {
+    console.log(err);
     await session.abortTransaction();
     session.endSession();
     res.status(500).json({
@@ -129,7 +136,7 @@ const updateOrderStatus = async (req, res) => {
     const { id } = req.params;
     const { status } = req.body; // the NEW status admin wants to set
 
-    const validStatuses = ["Order Received", "preparing", "Delivered"];
+    const validStatuses = ["Order Received", "In Kitchen", "Delivered"];
     if (!validStatuses.includes(status)) {
       return res
         .status(400)
