@@ -5,7 +5,6 @@ import { adminLoginApi, adminLogoutApi, adminCheckAuthApi } from '../api/adminAu
 export const checkAdminAuth = createAsyncThunk('adminAuth/checkAdminAuth', async (_, thunkAPI) => {
   try {
     const res = await adminCheckAuthApi();
-    console.log(res.admin)
     return res.admin;
   } catch{
     return thunkAPI.rejectWithValue(null);
