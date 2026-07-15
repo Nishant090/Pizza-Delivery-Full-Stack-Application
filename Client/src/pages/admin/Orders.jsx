@@ -5,7 +5,7 @@ import { fetchAllOrders, updateOrderStatusApi } from '../../api/adminOrders';
 // once here means the dropdown options and the backend's valid values
 // can never silently drift out of sync if you're careful to update both
 // together whenever this list changes.
-const STATUS_OPTIONS = ['Order Received', 'In Kitchen', 'Sent to Delivery'];
+const STATUS_OPTIONS = ['Order Received', 'In Kitchen', 'Sent To Delivery'];
 
 const statusColors = {
   'Order Received': 'bg-yellow-100 text-yellow-800',
@@ -49,6 +49,7 @@ const AdminOrders = () => {
         prev.map((order) => (order._id === orderId ? { ...order, status: updated.status } : order))
       );
     } catch (err) {
+      console.log(err)
       alert('Failed to update order status');
     } finally {
       setUpdatingId(null);
